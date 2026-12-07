@@ -5,5 +5,10 @@
   "features": {
     "ghcr.io/devcontainers/features/git:1": {}
   },
-  "runArgs": ["--name", "${localWorkspaceFolderBasename}"]
+  "runArgs": [
+    "--name",
+    "${localWorkspaceFolderBasename}",
+    "--security-opt=no-new-privileges",
+    "--cap-drop=ALL"
+  ]
 }
