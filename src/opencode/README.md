@@ -34,20 +34,14 @@ With `devcontainer up --additional-features` (published OCI artifact):
 
 ```sh
 devcontainer up --workspace-folder . \
-  --additional-features '{"opencode":"registry.greendelta.com/tools/devcontainer-features/opencode:1"}'
-```
-
-Or against a local feature folder while iterating:
-
-```sh
-devcontainer up --workspace-folder . \
-  --additional-features '{"opencode":"./src/opencode"}'
+  --additional-features '{"registry.greendelta.com/tools/devcontainer-features/opencode:1":{}}'
 ```
 
 To override the user:
 
 ```sh
---additional-features '{"opencode":{"path":"./src/opencode","remoteUser":"myuser"}}'
+devcontainer up --workspace-folder . \
+  --additional-features '{"registry.greendelta.com/tools/devcontainer-features/opencode:1":{"remoteUser":"myuser"}}'
 ```
 
 ## Persistence
