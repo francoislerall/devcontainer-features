@@ -103,9 +103,3 @@ devcontainer features publish ./src \
 This tags the artifact based on the `version` in
 `src/opencode/devcontainer-feature.json` (e.g. `1`, `1.0`, `1.0.0`).
 Bump `version` before re-publishing changes.
-
-Resulting reference:
-
-```
-registry.greendelta.com/tools/devcontainer-features/opencode:1.0.0
-```
