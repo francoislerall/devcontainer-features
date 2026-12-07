@@ -1,0 +1,30 @@
+{
+  "id": "opencode",
+  "version": "1.0.0",
+  "name": "OpenCode CLI",
+  "description": "Installs the OpenCode 2 CLI for the non-root container user",
+  "documentationURL": "https://opencode.ai/v2/docs",
+  "licenseURL": "https://github.com/anomalyco/opencode/blob/main/LICENSE",
+  "keywords": ["opencode", "ai", "coding-agent", "cli"],
+  "options": {
+    "remoteUser": {
+      "type": "string",
+      "default": "auto",
+      "description": "Non-root user to install OpenCode for. 'auto' resolves to the devcontainer remoteUser, then containerUser, then 'vscode'."
+    }
+  },
+  "containerEnv": {
+    "OPENCODE_DATA_DIR": "/usr/local/share/opencode/data",
+    "OPENCODE_CONFIG_DIR": "/usr/local/share/opencode/config"
+  },
+  "mounts": [
+    {
+      "source": "opencode-${devcontainerId}",
+      "target": "/usr/local/share/opencode",
+      "type": "volume"
+    }
+  ],
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
