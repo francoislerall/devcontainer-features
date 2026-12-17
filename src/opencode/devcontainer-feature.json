@@ -1,6 +1,6 @@
 {
   "id": "opencode",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "name": "OpenCode CLI",
   "description": "Installs the OpenCode 2 CLI for the non-root container user",
   "documentationURL": "https://opencode.ai/v2/docs",
