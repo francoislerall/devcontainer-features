@@ -1,6 +1,6 @@
 {
   "id": "opencode",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "OpenCode CLI",
   "description": "Installs the OpenCode 2 CLI for the non-root container user",
   "documentationURL": "https://opencode.ai/v2/docs",
@@ -11,6 +11,46 @@
       "type": "string",
       "default": "auto",
       "description": "Non-root user to install OpenCode for. 'auto' resolves to the devcontainer remoteUser, then containerUser, then 'vscode'."
+    },
+    "plugins": {
+      "type": "string",
+      "default": "",
+      "description": "Comma-separated list of CLI plugins, written to 'plugins' in cli.json (e.g. 'opencode-vim@latest')."
+    },
+    "themeName": {
+      "type": "string",
+      "default": "",
+      "description": "Terminal theme name, written to 'theme.name' in cli.json (e.g. 'tokyonight')."
+    },
+    "sessionThinking": {
+      "type": "string",
+      "default": "",
+      "description": "How to display agent thinking, written to 'session.thinking' in cli.json (e.g. 'show')."
+    },
+    "sessionVerbosity": {
+      "type": "string",
+      "default": "",
+      "description": "Session verbosity level, written to 'session.verbosity' in cli.json (e.g. 'medium')."
+    },
+    "sessionPermissions": {
+      "type": "string",
+      "default": "",
+      "description": "Permission prompt behaviour, written to 'session.permissions' in cli.json (e.g. 'prompt')."
+    },
+    "tabsMode": {
+      "type": "string",
+      "default": "",
+      "description": "Tabs display mode, written to 'tabs.mode' in cli.json (e.g. 'on')."
+    },
+    "diffsView": {
+      "type": "string",
+      "default": "",
+      "description": "Diff view style, written to 'diffs.view' in cli.json (e.g. 'auto')."
+    },
+    "promptPaste": {
+      "type": "string",
+      "default": "",
+      "description": "Paste handling mode, written to 'prompt.paste' in cli.json (e.g. 'full')."
     }
   },
   "containerEnv": {

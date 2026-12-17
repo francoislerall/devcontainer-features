@@ -92,6 +92,85 @@ OPENCODE_STATE_DIR="/usr/local/share/opencode"
 mkdir -p "${OPENCODE_STATE_DIR}/data" "${OPENCODE_STATE_DIR}/config"
 chown -R "${TARGET_USER}:" "${OPENCODE_STATE_DIR}"
 
+# ---------------------------------------------------------------------------
+# Optionally write the CLI config (cli.json) into the OpenCode config folder.
+# No default is written: the file is only created when at least one of the
+# structured config options below is set. Each option maps to a field of
+# OpenCode's CLI config (see devcontainer-feature.json / README). The config
+# dir is backed by a named volume, so the file persists across rebuilds.
+# ---------------------------------------------------------------------------
+
+# Escape a value for inclusion inside a JSON string.
+json_escape() {
+  local s="${1-}"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  printf '%s' "$s"
+}
+
+# Build a cli.json object from the configured options and print it to stdout.
+build_cli_json() {
+  local out="" sep=""
+
+  if [ -n "${PLUGINS:-}" ]; then
+    local plist="" psep="" plugin
+    for plugin in ${PLUGINS//,/ }; do
+      plist="${plist}${psep}\"$(json_escape "$plugin")\""
+      psep=", "
+    done
+    out="${out}${sep}\"plugins\": [${plist}]"
+    sep=", "
+  fi
+
+  if [ -n "${THEMENAME:-}" ]; then
+    out="${out}${sep}\"theme\": { \"name\": \"$(json_escape "${THEMENAME}")\" }"
+    sep=", "
+  fi
+
+  local sess="" ssep=""
+  if [ -n "${SESSIONTHINKING:-}" ]; then
+    sess="${sess}${ssep}\"thinking\": \"$(json_escape "${SESSIONTHINKING}")\""; ssep=", "
+  fi
+  if [ -n "${SESSIONVERBOSITY:-}" ]; then
+    sess="${sess}${ssep}\"verbosity\": \"$(json_escape "${SESSIONVERBOSITY}")\""; ssep=", "
+  fi
+  if [ -n "${SESSIONPERMISSIONS:-}" ]; then
+    sess="${sess}${ssep}\"permissions\": \"$(json_escape "${SESSIONPERMISSIONS}")\""; ssep=", "
+  fi
+  if [ -n "$sess" ]; then
+    out="${out}${sep}\"session\": { ${sess} }"
+    sep=", "
+  fi
+
+  if [ -n "${TABSMODE:-}" ]; then
+    out="${out}${sep}\"tabs\": { \"mode\": \"$(json_escape "${TABSMODE}")\" }"
+    sep=", "
+  fi
+
+  if [ -n "${DIFFSVIEW:-}" ]; then
+    out="${out}${sep}\"diffs\": { \"view\": \"$(json_escape "${DIFFSVIEW}")\" }"
+    sep=", "
+  fi
+
+  if [ -n "${PROMPTPASTE:-}" ]; then
+    out="${out}${sep}\"prompt\": { \"paste\": \"$(json_escape "${PROMPTPASTE}")\" }"
+    sep=", "
+  fi
+
+  printf '{ "$schema": "https://opencode.ai/v2/cli.json"'
+  if [ -n "$out" ]; then
+    printf ', %s' "$out"
+  fi
+  printf ' }\n'
+}
+
+if [ -n "${PLUGINS:-}${THEMENAME:-}${SESSIONTHINKING:-}${SESSIONVERBOSITY:-}${SESSIONPERMISSIONS:-}${TABSMODE:-}${DIFFSVIEW:-}${PROMPTPASTE:-}" ]; then
+  CLI_CONFIG_FILE="${OPENCODE_STATE_DIR}/config/cli.json"
+  build_cli_json > "${CLI_CONFIG_FILE}"
+  chown "${TARGET_USER}:" "${CLI_CONFIG_FILE}"
+  echo "Wrote CLI config to ${CLI_CONFIG_FILE}."
+fi
+
 echo "OpenCode $(su -s /bin/bash "$TARGET_USER" -c 'opencode --version' 2>/dev/null || echo '(version unknown)') installed."
 echo "OpenCode data/config persist under ${OPENCODE_STATE_DIR} (named volume)."
 echo "Run 'opencode' from any workspace to start. Project config lives in ./opencode.json and ./.opencode/."

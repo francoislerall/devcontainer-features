@@ -4,5 +4,15 @@
     "features": {
       "opencode": {}
     }
+  },
+  "test_cli_config": {
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+      "opencode": {
+        "themeName": "dracula",
+        "plugins": "opencode-vim@latest",
+        "promptPaste": "full"
+      }
+    }
   }
 }

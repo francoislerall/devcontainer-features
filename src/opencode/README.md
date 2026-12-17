@@ -13,9 +13,17 @@ container user and makes `opencode` available on `PATH`.
 
 ## Options
 
-| Option       | Type   | Default | Description                                                                                                          |
-| ------------ | ------ | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| `remoteUser` | string | `auto`  | Non-root user to install for. `auto` resolves to the devcontainer `remoteUser`, then `containerUser`, then `vscode`. |
+| Option               | Type   | Default | Description                                                           |
+| -------------------- | ------ | ------- | --------------------------------------------------------------------- |
+| `remoteUser`         | string | `auto`  | Non-root user to install for. `auto` resolves to the devcontainer `remoteUser`, then `containerUser`, then `vscode`. |
+| `plugins`            | string | `""`    | Comma-separated CLI plugins → `plugins` (e.g. `opencode-vim@latest`). |
+| `themeName`          | string | `""`    | Terminal theme name → `theme.name` (e.g. `tokyonight`).               |
+| `sessionThinking`    | string | `""`    | How to show agent thinking → `session.thinking` (e.g. `show`).        |
+| `sessionVerbosity`   | string | `""`    | Session verbosity → `session.verbosity` (e.g. `medium`).              |
+| `sessionPermissions` | string | `""`    | Permission prompt behaviour → `session.permissions` (e.g. `prompt`).  |
+| `tabsMode`           | string | `""`    | Tabs display mode → `tabs.mode` (e.g. `on`).                          |
+| `diffsView`          | string | `""`    | Diff view style → `diffs.view` (e.g. `auto`).                         |
+| `promptPaste`        | string | `""`    | Paste handling mode → `prompt.paste` (e.g. `full`).                   |
 
 ## Usage
 
@@ -62,6 +70,50 @@ and image rebuilds).
 > **Note:** the volume is removed with `docker volume rm` or a full
 > `devcontainer` teardown that prunes volumes — not by a plain container
 > removal.
+
+## CLI config
+
+No CLI config is written by default. Set one or more of the structured options
+above and the feature writes a `cli.json` into
+`/usr/local/share/opencode/config/cli.json` (only the fields you set are
+included; `$schema` is always present):
+
+```jsonc
+// .devcontainer/devcontainer.json
+{
+  "features": {
+    "opencode": {
+      "plugins": "opencode-vim@latest",
+      "themeName": "tokyonight",
+      "sessionThinking": "show",
+      "sessionVerbosity": "medium",
+      "sessionPermissions": "prompt",
+      "tabsMode": "on",
+      "diffsView": "auto",
+      "promptPaste": "full"
+    }
+  }
+}
+```
+
+This produces:
+
+```jsonc
+// /usr/local/share/opencode/config/cli.json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": ["opencode-vim@latest"],
+  "theme": { "name": "tokyonight" },
+  "session": { "thinking": "show", "verbosity": "medium", "permissions": "prompt" },
+  "tabs": { "mode": "on" },
+  "diffs": { "view": "auto" },
+  "prompt": { "paste": "full" }
+}
+```
+
+The config folder lives on the named volume, so the file persists across
+rebuilds. When any option is set, the file is written on every build,
+overwriting any previous content.
 
 ## Per-workspace configuration
 
