@@ -38,18 +38,30 @@ While developing locally, reference the feature by path:
 }
 ```
 
-With `devcontainer up --additional-features` (published OCI artifact):
+Reference the published OCI artifact (GitHub Container Registry) in
+`devcontainer.json`:
+
+```jsonc
+// .devcontainer/devcontainer.json
+{
+  "features": {
+    "ghcr.io/francoislerall/devcontainer-features/opencode:1": {}
+  }
+}
+```
+
+Or via `devcontainer up --additional-features`:
 
 ```sh
 devcontainer up --workspace-folder . \
-  --additional-features '{"registry.greendelta.com/tools/devcontainer-features/opencode:1":{}}'
+  --additional-features '{"ghcr.io/francoislerall/devcontainer-features/opencode:1":{}}'
 ```
 
 To override the user:
 
 ```sh
 devcontainer up --workspace-folder . \
-  --additional-features '{"registry.greendelta.com/tools/devcontainer-features/opencode:1":{"remoteUser":"myuser"}}'
+  --additional-features '{"ghcr.io/francoislerall/devcontainer-features/opencode:1":{"remoteUser":"myuser"}}'
 ```
 
 ## Persistence
@@ -137,21 +149,3 @@ my-project/
 - Precedence, lowest → highest: global `~/.config/opencode` → ancestor project
   configs → the current project's config → system `/etc/opencode`. Managed
   (MDM) settings outrank everything.
-
-Just commit these alongside your project. No feature setup is required.
-
-## Publishing (manual)
-
-The feature is published as an OCI artifact to
-`registry.greendelta.com`. Publish manually from the repository root:
-
-```sh
-docker login registry.greendelta.com
-devcontainer features publish ./src \
-  --registry registry.greendelta.com \
-  --namespace tools/devcontainer-features
-```
-
-This tags the artifact based on the `version` in
-`src/opencode/devcontainer-feature.json` (e.g. `1`, `1.0`, `1.0.0`).
-Bump `version` before re-publishing changes.

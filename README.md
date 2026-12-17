@@ -8,10 +8,6 @@ A collection of [Dev Container Features](https://containers.dev/features).
 
 ## Security practices
 
-A dev container is still a container, and its configuration is executable
-code. Treat `.devcontainer/` like any other code you review, and follow these
-practices.
-
 ### Avoid Docker-outside-of-Docker
 
 Do **not** mount the host Docker socket into the container:
@@ -41,7 +37,6 @@ boundary is effectively gone. Prefer one of these instead:
 - Run builds/tests on the host or in CI.
 - Use Docker-in-Docker (`docker-in-docker` feature) when you truly need Docker
   inside the dev container.
-- Use rootless Docker or Podman where possible.
 
 ### Run as a non-root user
 
@@ -56,8 +51,7 @@ already provide a `vscode` user; use it. Only grant `sudo` when a task needs it.
   `Dockerfile`, or `postCreateCommand`.
 - Pass secrets through Dev Container [secrets](https://containers.dev/implementors/json_reference/#secrets)
   or a secret manager, and keep them out of the image layers and shell history.
-- Prefer per-container volumes (as the `opencode` feature does) over host paths
-  for tool auth state.
+- Prefer per-container volumes over host paths for tool auth state.
 
 ### Avoid privileged containers and extra capabilities
 
