@@ -1,151 +1,68 @@
 # OpenCode CLI (opencode)
 
 Installs the [OpenCode 2](https://opencode.ai/v2/docs) CLI for the **non-root**
-container user and makes `opencode` available on `PATH`.
+container user and puts `opencode` on `PATH`.
 
-- Installs as the non-root user, the binary lives in that user's
-  `~/.opencode/bin`.
-- Symlinks the binary into `/usr/local/bin`, no shell config changes are
-  needed.
-- Persists auth + global config on a per-container named volume (see
-  [Persistence](#persistence)), so they survive `--remove-existing-container`.
-- Project config is **per workspace** (see [Per-workspace configuration](#per-workspace-configuration)).
+- Installs as the non-root user; the binary lives in `~/.opencode/bin`.
+- Symlinks the binary into `/usr/local/bin` — no shell config changes needed.
+- Persists auth + global config on a per-container named volume.
+- Project config stays per-workspace.
 
 ## Options
 
-| Option               | Type   | Default | Description                                                           |
-| -------------------- | ------ | ------- | --------------------------------------------------------------------- |
-| `remoteUser`         | string | `auto`  | Non-root user to install for. `auto` resolves to the devcontainer `remoteUser`, then `containerUser`, then `vscode`. |
-| `plugins`            | string | `""`    | Comma-separated CLI plugins → `plugins` (e.g. `opencode-vim@latest`). |
-| `themeName`          | string | `""`    | Terminal theme name → `theme.name` (e.g. `tokyonight`).               |
-| `sessionThinking`    | string | `""`    | How to show agent thinking → `session.thinking` (e.g. `show`).        |
-| `sessionVerbosity`   | string | `""`    | Session verbosity → `session.verbosity` (e.g. `medium`).              |
-| `sessionPermissions` | string | `""`    | Permission prompt behaviour → `session.permissions` (e.g. `prompt`).  |
-| `tabsMode`           | string | `""`    | Tabs display mode → `tabs.mode` (e.g. `on`).                          |
-| `diffsView`          | string | `""`    | Diff view style → `diffs.view` (e.g. `auto`).                         |
-| `promptPaste`        | string | `""`    | Paste handling mode → `prompt.paste` (e.g. `full`).                   |
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `remoteUser` | string | `auto` | Non-root user to install for. `auto` resolves to the devcontainer `remoteUser`, then `containerUser`, then `vscode`. |
+
+CLI settings are not individual options; pass them via OpenCode's
+`OPENCODE_CLI_CONFIG_CONTENT` env var (see below).
 
 ## Usage
 
-While developing locally, reference the feature by path:
+```sh
+devcontainer up --workspace-folder . \
+  --additional-features '{"ghcr.io/francoislerall/devcontainer-features/opencode:1":{"remoteUser":"auto"}}' \
+  --remote-env 'OPENCODE_CLI_CONFIG_CONTENT={"theme":{"name":"tokyonight"}}'
+```
+
+When developing the feature locally, point `--additional-features` at
+`{"opencode":{"path":"./src/opencode"}}` instead of the published artifact.
+`--remote-env` is repeatable and maps to `remoteEnv`; it applies to terminals
+and sub-processes and can be changed without rebuilding.
+
+## Configuration
+
+OpenCode CLI settings live in its inline-config env var, which holds raw JSON
+merged over any global `cli.json`:
 
 ```jsonc
-// .devcontainer/devcontainer.json
-{
-  "features": {
-    "opencode": { "path": "./src/opencode" },
-  },
+"containerEnv": {
+  "OPENCODE_CLI_CONFIG_CONTENT": "{\"theme\":{\"name\":\"tokyonight\"},\"plugins\":[\"opencode-vim@latest\"]}"
 }
 ```
 
-Reference the published OCI artifact (GitHub Container Registry) in
-`devcontainer.json`:
+To reuse your host config instead, bind-mount it in your own `devcontainer.json`
+(`${localEnv:...}` can't be referenced from Feature metadata):
 
 ```jsonc
-// .devcontainer/devcontainer.json
-{
-  "features": {
-    "ghcr.io/francoislerall/devcontainer-features/opencode:1": {}
-  }
-}
-```
-
-Or via `devcontainer up --additional-features`:
-
-```sh
-devcontainer up --workspace-folder . \
-  --additional-features '{"ghcr.io/francoislerall/devcontainer-features/opencode:1":{}}'
-```
-
-To override the user:
-
-```sh
-devcontainer up --workspace-folder . \
-  --additional-features '{"ghcr.io/francoislerall/devcontainer-features/opencode:1":{"remoteUser":"myuser"}}'
+"mounts": [
+  { "source": "${localEnv:HOME}/.config/opencode", "target": "/usr/local/share/opencode/config", "type": "bind" }
+]
 ```
 
 ## Persistence
 
-OpenCode's runtime state lives in the container's home by default, which is
-wiped when the container is removed. This feature relocates that state onto a
-**per-container named volume** so it survives rebuilds:
+Runtime state is relocated off the ephemeral home dir onto a per-container
+named volume (`opencode-${devcontainerId}`), so auth + settings survive rebuilds
+(but not a volume-pruning teardown):
 
-| State        | Relocated via        | Location                                  |
-| ------------ | -------------------- | ----------------------------------------- |
-| Data / auth  | `OPENCODE_DATA_DIR`  | `/usr/local/share/opencode/data`          |
-| Global config| `OPENCODE_CONFIG_DIR`| `/usr/local/share/opencode/config`        |
-
-The volume is named `opencode-${devcontainerId}`, so each dev container gets
-its own isolated auth and settings (stable across `--remove-existing-container`
-and image rebuilds).
-
-> **Note:** the volume is removed with `docker volume rm` or a full
-> `devcontainer` teardown that prunes volumes — not by a plain container
-> removal.
-
-## CLI config
-
-No CLI config is written by default. Set one or more of the structured options
-above and the feature writes a `cli.json` into
-`/usr/local/share/opencode/config/cli.json` (only the fields you set are
-included; `$schema` is always present):
-
-```jsonc
-// .devcontainer/devcontainer.json
-{
-  "features": {
-    "opencode": {
-      "plugins": "opencode-vim@latest",
-      "themeName": "tokyonight",
-      "sessionThinking": "show",
-      "sessionVerbosity": "medium",
-      "sessionPermissions": "prompt",
-      "tabsMode": "on",
-      "diffsView": "auto",
-      "promptPaste": "full"
-    }
-  }
-}
-```
-
-This produces:
-
-```jsonc
-// /usr/local/share/opencode/config/cli.json
-{
-  "$schema": "https://opencode.ai/v2/cli.json",
-  "plugins": ["opencode-vim@latest"],
-  "theme": { "name": "tokyonight" },
-  "session": { "thinking": "show", "verbosity": "medium", "permissions": "prompt" },
-  "tabs": { "mode": "on" },
-  "diffs": { "view": "auto" },
-  "prompt": { "paste": "full" }
-}
-```
-
-The config folder lives on the named volume, so the file persists across
-rebuilds. When any option is set, the file is written on every build,
-overwriting any previous content.
+| State | Env var | Location |
+| --- | --- | --- |
+| Data / auth | `OPENCODE_DATA_DIR` | `/usr/local/share/opencode/data` |
+| Global config | `OPENCODE_CONFIG_DIR` | `/usr/local/share/opencode/config` |
 
 ## Per-workspace configuration
 
-OpenCode merges config from several locations. Project config lives in the
-workspace itself and overrides the global `~/.config/opencode` config, so each
-workspace carries its own settings:
-
-```
-my-project/
-├── opencode.jsonc     # project config (model, permissions, agents, ...)
-└── .opencode/         # per-project agents, commands, skills, plugins
-    ├── agents/
-    ├── commands/
-    ├── skills/
-    └── plugins/
-```
-
-- `opencode.json` and `opencode.jsonc` are both supported (use `.jsonc` for
-  comments and trailing commas). Project config can also live at
-  `.opencode/opencode.json(c)`.
-- Precedence, lowest → highest: global `~/.config/opencode` → ancestor project
-  configs → the current project's config → system `/etc/opencode`. Managed
-  (MDM) settings outrank everything.
+Project config lives in the workspace itself (`opencode.json` / `opencode.jsonc`
+or `.opencode/opencode.json(c)`, plus `.opencode/` for agents, commands, skills,
+and plugins) and overrides the global config.
