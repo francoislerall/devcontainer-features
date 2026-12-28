@@ -1,6 +1,6 @@
 {
   "id": "opencode",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "OpenCode CLI",
   "description": "Installs the OpenCode 2 CLI for the non-root container user",
   "documentationURL": "https://opencode.ai/v2/docs",
@@ -15,7 +15,8 @@
   },
   "containerEnv": {
     "OPENCODE_DATA_DIR": "/usr/local/share/opencode/data",
-    "OPENCODE_CONFIG_DIR": "/usr/local/share/opencode/config"
+    "OPENCODE_CONFIG_DIR": "/usr/local/share/opencode/config",
+    "XDG_STATE_HOME": "/usr/local/share/opencode/state"
   },
   "mounts": [
     {

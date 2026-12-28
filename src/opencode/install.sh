@@ -43,3 +43,26 @@ mkdir -p "${OPENCODE_STATE_DIR}/data" "${OPENCODE_STATE_DIR}/config"
 chown -R "${TARGET_USER}:" "${OPENCODE_STATE_DIR}"
 
 echo "OpenCode $(su -s /bin/bash "$TARGET_USER" -c 'opencode --version' 2>/dev/null || echo '(unknown)') installed."
+
+OPENCODE_STATE_DIR="/usr/local/share/opencode"
+mkdir -p \
+  "${OPENCODE_STATE_DIR}/data" \
+  "${OPENCODE_STATE_DIR}/config" \
+  "${OPENCODE_STATE_DIR}/state"
+chown -R "${TARGET_USER}:" "${OPENCODE_STATE_DIR}"
+
+cat > /usr/local/bin/opencode-pass <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+opencode service set hostname 0.0.0.0
+opencode service set port 4096
+
+if [[ -n "${OPENCODE_SERVER_PASSWORD:-}" ]]; then
+  opencode service set password "${OPENCODE_SERVER_PASSWORD}"
+fi
+
+opencode service start
+EOF
+
+chmod 0755 /usr/local/bin/opencode-pass
