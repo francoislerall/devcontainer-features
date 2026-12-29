@@ -1,0 +1,19 @@
+{
+  "id": "nvim",
+  "version": "1.0.0",
+  "name": "Neovim",
+  "description": "Installs a pinned Neovim release and puts nvim on PATH",
+  "documentationURL": "https://neovim.io/doc/",
+  "licenseURL": "https://github.com/neovim/neovim/blob/master/LICENSE",
+  "keywords": ["neovim", "nvim", "editor", "vim"],
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "v0.13.0",
+      "description": "Neovim release tag to install (for example 'v0.13.0'), or 'stable' for the latest stable release."
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
