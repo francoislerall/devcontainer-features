@@ -1,9 +1,12 @@
 # Neovim (nvim)
 
-Installs a pinned [Neovim](https://neovim.io/) release system-wide and puts
-`nvim` on `PATH`.
+Installs a pinned [Neovim](https://neovim.io/) release and the build
+prerequisites for `nvim-treesitter` system-wide, and puts `nvim` and
+`tree-sitter` on `PATH`.
 
-- Installs under `/opt/nvim` and symlinks `/usr/local/bin/nvim`.
+- Installs Neovim under `/opt/nvim` and symlinks `/usr/local/bin/nvim`.
+- Installs tree-sitter CLI `v0.26.7` at `/usr/local/bin/tree-sitter`.
+- Installs a C compiler and other build tools needed to compile parsers.
 - Supports glibc-based Linux `x86_64` and `arm64` (Debian/Ubuntu).
 - Supports version pinning and the `stable` release channel.
 - Does not install or copy host configuration; mount it from `devcontainer.json`.

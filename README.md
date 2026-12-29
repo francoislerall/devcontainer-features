@@ -4,7 +4,7 @@ A collection of very opinionated [Dev Container Features](https://containers.dev
 
 | Feature                              | Description                                                |
 | ------------------------------------ | ---------------------------------------------------------- |
-| [`neovim`](src/neovim/README.md)     | Installs a pinned Neovim release for the container.        |
+| [`neovim`](src/nvim/README.md)       | Installs Neovim and tree-sitter build prerequisites.       |
 | [`opencode`](src/opencode/README.md) | Installs the OpenCode CLI for the non-root container user. |
 
 ## License

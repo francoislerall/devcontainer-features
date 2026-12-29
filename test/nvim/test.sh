@@ -12,6 +12,20 @@ fi
 
 nvim --version
 
+if ! command -v tree-sitter >/dev/null 2>&1; then
+  echo "FAIL: 'tree-sitter' is not on PATH" >&2
+  exit 1
+fi
+
+tree-sitter --version
+
+if ! command -v cc >/dev/null 2>&1; then
+  echo "FAIL: a C compiler is not on PATH" >&2
+  exit 1
+fi
+
+cc --version
+
 if [ ! -x /opt/nvim/bin/nvim ]; then
   echo "FAIL: Neovim is not installed under /opt/nvim" >&2
   exit 1
