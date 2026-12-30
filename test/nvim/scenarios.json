@@ -12,5 +12,13 @@
         "version": "v0.11.4"
       }
     }
+  },
+  "test_pinned_fd_version": {
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+      "neovim": {
+        "fd_version": "v10.2.0"
+      }
+    }
   }
 }

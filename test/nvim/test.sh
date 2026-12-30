@@ -19,6 +19,13 @@ fi
 
 tree-sitter --version
 
+if ! command -v fd >/dev/null 2>&1; then
+  echo "FAIL: 'fd' is not on PATH" >&2
+  exit 1
+fi
+
+fd --version
+
 if ! command -v cc >/dev/null 2>&1; then
   echo "FAIL: a C compiler is not on PATH" >&2
   exit 1

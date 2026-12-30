@@ -1,16 +1,21 @@
 {
   "id": "nvim",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Neovim",
-  "description": "Installs Neovim and tree-sitter build prerequisites",
+  "description": "Installs Neovim, fd, and tree-sitter build prerequisites",
   "documentationURL": "https://neovim.io/doc/",
   "licenseURL": "https://github.com/neovim/neovim/blob/master/LICENSE",
-  "keywords": ["neovim", "nvim", "editor", "vim"],
+  "keywords": ["neovim", "nvim", "editor", "vim", "fd"],
   "options": {
     "version": {
       "type": "string",
       "default": "v0.13.0",
       "description": "Neovim release tag to install (for example 'v0.13.0'), or 'stable' for the latest stable release."
+    },
+    "fd_version": {
+      "type": "string",
+      "default": "v10.5.2",
+      "description": "fd release tag to install (for example 'v10.5.2')."
     }
   },
   "installsAfter": [

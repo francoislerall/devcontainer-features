@@ -1,10 +1,12 @@
 # Neovim (nvim)
 
-Installs a pinned [Neovim](https://neovim.io/) release and the build
-prerequisites for `nvim-treesitter` system-wide, and puts `nvim` and
+Installs a pinned [Neovim](https://neovim.io/) release, the
+[`fd`](https://github.com/sharkdp/fd) find replacement, and the build
+prerequisites for `nvim-treesitter` system-wide, and puts `nvim`, `fd`, and
 `tree-sitter` on `PATH`.
 
 - Installs Neovim under `/opt/nvim` and symlinks `/usr/local/bin/nvim`.
+- Installs `fd` (a `telescope.nvim` dependency) at `/usr/local/bin/fd`.
 - Installs tree-sitter CLI `v0.26.7` at `/usr/local/bin/tree-sitter`.
 - Installs a C compiler and other build tools needed to compile parsers.
 - Supports glibc-based Linux `x86_64` and `arm64` (Debian/Ubuntu).
@@ -16,6 +18,7 @@ prerequisites for `nvim-treesitter` system-wide, and puts `nvim` and
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `version` | string | `v0.13.0` | Neovim release tag to install (for example `v0.13.0`), or `stable` for the latest stable release. |
+| `fd_version` | string | `v10.5.2` | `fd` release tag to install (for example `v10.5.2`). |
 
 ## Usage
 
